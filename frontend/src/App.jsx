@@ -5,37 +5,94 @@ import FeaturedAndMustRead from "./components/FeaturedAndMustRead";
 import VideoCarousel from "./components/VideoCarousel";
 import LatestNews from "./components/LatestNews";
 import JobsSection from "./components/JobsSection/JobsSection";
-import { Video } from 'lucide-react';
-import Footer from "./components/Footer";
-import InnovativeDevicesSection from "./components/InnovativeDevices/InnovativeDevicesSection";
+import GetNews from "./components/FilterNews";
+// import InnovativeDevicesSection from "./components/InnovativeDevices/InnovativeDevicesSection";
 import TechChatBot from "./components/TechChatBot/TechChatBot";
 import ProfileSection from './components/ProfileSection/ProfileSection';
+import LandingPage from './components/Landing-Pages/LandingPage'; 
+import AuthPage from './components/Landing-Pages/AuthPage';       
+import Footer from "./components/Footer";
+import FilterNews from "./components/FilterNews";
+// Home content after login
 const Home = () => {
-    return (
-        <div className="mt-[48px]">
-            <BreakingNewsTicker />
-            <FeaturedAndMustRead />
-            <VideoCarousel />
-            <LatestNews />
-            <Footer />
-        </div>
-    );
+  return (
+    <div className="mt-[48px]">
+      <BreakingNewsTicker />
+      <FeaturedAndMustRead />
+      <VideoCarousel />
+      <LatestNews />
+      <Footer />
+    </div>
+  );
 };
 
 const App = () => {
-    return (
-        <Router>
-            <Navbar />
-            <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/jobs" element={<JobsSection />} />
-                <Route path="/devices" element={<InnovativeDevicesSection />} />
-                <Route path="/chatbot" element={<TechChatBot />} />
-                <Route path="/profile" element={<ProfileSection />} />
-                {/* Add other routes when you build them */}
-            </Routes>
-        </Router>
-    );
+  return (
+    <Router>
+      <Routes>
+        {/* Public Landing and Auth */}
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/auth" element={<AuthPage />} />
+
+        {/* Protected area with Navbar */}
+        <Route
+          path="/home"
+          element={
+            <>
+              <Navbar />
+              <Home />
+            </>
+          }
+        />
+        <Route
+          path="/jobs"
+          element={
+            <>
+              <Navbar />
+              <JobsSection />
+            </>
+          }
+        />
+        {/* <Route
+          path="/devices"
+          element={
+            <>
+              <Navbar />
+              <InnovativeDevicesSection />
+            </>
+          }
+        /> */}
+        <Route
+          path="/newsfilter"
+          element={
+            <>
+              <Navbar />
+              <FilterNews />
+            </>
+          }
+        />
+
+        <Route
+          path="/chatbot"
+          element={
+            <>
+              <Navbar />
+              <TechChatBot />
+            </>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <>
+              <Navbar />
+              <ProfileSection />
+            </>
+          }
+        />
+      </Routes>
+    </Router>
+  );
 };
 
 export default App;

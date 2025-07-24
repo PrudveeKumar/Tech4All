@@ -25,7 +25,7 @@ const FeaturedAndMustRead = () => {
 
             {/* Must Read News (Right Side) */}
             <div className="md:w-1/2">
-                <h3 className="text-lg md:text-xl font-semibold mb-4 text-gray-900 dark:text-white">
+                <h3 className="text-lg md:text-xl font-semibold mb-4 text-gray-900 dark:text-black">
                     🗞️ Must Read / Know
                 </h3>
 

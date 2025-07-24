@@ -6,17 +6,18 @@ const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
 
     const menuItems = [
-        { label: "TechNews", path: "/" },
+        { label: "TechNews", path: "/home" },
         { label: "Jobs", path: "/jobs" },
-        { label: "Innovative Devices", path: "/devices" },
+        { label: "FilterNews", path: "/newsfilter" },
         { label: "Tech ChatBot", path: "/chatbot" },
         { label: "Profile", path: "/profile" },
     ];
 
     return (
         <nav className="fixed top-0 left-0 w-full bg-black text-white px-4 py-2 flex items-center shadow-md z-50">
-            <Link to="/" className="text-[20px] font-semibold">Tech4All</Link>
-
+            <Link to="/" className="flex items-center">
+                <img src="/android-chrome-192x192.png" alt="Logo" className="h-8 w-8 object-contain" />
+            </Link>
             <div className="flex items-center ml-auto">
                 {/* Desktop Menu */}
                 <div className="hidden md:flex space-x-6 text-[16px]">
