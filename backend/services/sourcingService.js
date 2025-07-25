@@ -4,6 +4,49 @@ const Content = require('../models/contentModel');
 
 const parser = new Parser();
 
+const keywordScores = {
+    'breakthrough': 20,
+    'launches': 15,
+    'unveils': 15,
+    'openai': 10,
+    'google': 10,
+    'nvidia': 10,
+    'update': 5,
+    'feature': 5
+};
+
+const sourceScores = {
+    'techcrunch.com': 15,
+    'theverge.com': 15,
+    'wired.com': 10,
+    'arstechnica.com': 10
+};
+
+const calculateImportanceScore = (title, summary, link) => {
+    let score = 0;
+    const lowerCaseTitle = title.toLowerCase();
+    const lowerCaseSummary = summary.toLowerCase();
+
+    // 1. Keyword Scoring
+    for (const keyword in keywordScores) {
+        if (lowerCaseTitle.includes(keyword)) {
+            score += keywordScores[keyword] * 1.5; // Extra weight for keywords in title
+        }
+        if (lowerCaseSummary.includes(keyword)) {
+            score += keywordScores[keyword];
+        }
+    }
+
+    // 2. Source Scoring
+    for (const source in sourceScores) {
+        if (link.includes(source)) {
+            score += sourceScores[source];
+            break; // Stop after finding the first matching source
+        }
+    }
+    
+    return score;
+};
 const fetchFromRSS = async () => {
     console.log('Starting RSS fetch...');
     try {
@@ -17,14 +60,17 @@ const fetchFromRSS = async () => {
 
             if (!existingContent) {
                 // If it doesn't exist, create and save a new entry
-                const newContent = new Content({
-                    title: item.title,
-                    summary: item.contentSnippet || 'No summary available.', // Use snippet as summary
-                    link: item.link,
-                    category: 'AI Tool' // Or derive this based on the feed
-                });
-                await newContent.save();
-                newItemsCount++;
+                // Calculate the score automatically
+            const score = calculateImportanceScore(item.title, item.contentSnippet, item.link);
+            
+            const newContent = new Content({
+                title: item.title,
+                summary: item.contentSnippet || 'No summary available.',
+                link: item.link,
+                category: 'AI Tool', // Or determine category programmatically
+                score: score // Save the calculated score
+            });
+            await newContent.save();
             }
         }
         
@@ -55,14 +101,17 @@ const fetchFromNewsAPI = async () => {
             const existingContent = await Content.findOne({ link: article.url });
 
             if (!existingContent) {
-                const newContent = new Content({
-                    title: article.title,
-                    summary: article.description || 'No summary available.',
-                    link: article.url,
-                    category: 'Internship' // Assigning a relevant category
-                });
-                await newContent.save();
-                newItemsCount++;
+                // Calculate the score automatically
+            const score = calculateImportanceScore(item.title, item.contentSnippet, item.link);
+            
+            const newContent = new Content({
+                title: item.title,
+                summary: item.contentSnippet || 'No summary available.',
+                link: item.link,
+                category: 'AI Tool', // Or determine category programmatically
+                score: score // Save the calculated score
+            });
+            await newContent.save();
             }
         }
 

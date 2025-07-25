@@ -19,6 +19,11 @@ const contentSchema = new mongoose.Schema({
         type: String,
         required: true,
         enum: ['AI Tool', 'Internship', 'Hackathon', 'Course'] // Enforces specific categories
+    },
+    score: {
+        type: Number,
+        default: 0,
+        index: true // Add an index for faster sorting
     }
 }, {
     timestamps: true // Automatically adds createdAt and updatedAt fields
