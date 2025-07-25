@@ -17,7 +17,6 @@ const getAllContent = async (req, res) => {
     }
 };
 
-// @desc    Create a new piece of content
 // @route   POST /api/content
 // @access  Private (you can add user authentication later)
 const createContent = async (req, res) => {
