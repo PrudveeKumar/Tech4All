@@ -6,7 +6,7 @@ const SavedArticles = () => {
 
     return (
         <div>
-            <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">📚 Saved Articles</h3>
+            <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-black">📚 Saved Articles</h3>
             <ul className="space-y-2">
                 {articles.map(article => (
                     <li key={article.id} className="border-b pb-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">

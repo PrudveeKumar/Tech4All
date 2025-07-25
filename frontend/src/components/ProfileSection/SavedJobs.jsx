@@ -6,7 +6,7 @@ const SavedJobs = () => {
 
     return (
         <div>
-            <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">💼 Saved Jobs</h3>
+            <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-black">💼 Saved Jobs</h3>
             <ul className="space-y-2">
                 {jobs.map(job => (
                     <li key={job.id} className="border-b pb-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
