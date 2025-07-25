@@ -6,6 +6,7 @@ import VideoCarousel from "./components/VideoCarousel";
 import LatestNews from "./components/LatestNews";
 import JobsSection from "./components/JobsSection/JobsSection";
 import GetNews from "./components/FilterNews";
+import Login from './components/Landing-Pages/AuthPage';
 // import InnovativeDevicesSection from "./components/InnovativeDevices/InnovativeDevicesSection";
 import TechChatBot from "./components/TechChatBot/TechChatBot";
 import ProfileSection from './components/ProfileSection/ProfileSection';
@@ -44,6 +45,7 @@ const App = () => {
             </>
           }
         />
+        <Route path="/login" element={<Login />} />
         <Route
           path="/jobs"
           element={

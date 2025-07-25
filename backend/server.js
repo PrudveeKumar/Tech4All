@@ -29,6 +29,7 @@ app.use(express.json()); // To accept JSON data in the body
 
 // Define Routes
 app.use('/api/content', require('./routes/contentRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
 //fetchFromRSS();
 //fetchFromNewsAPI();
 const PORT = process.env.PORT || 5000;
