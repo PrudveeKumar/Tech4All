@@ -1,6 +1,6 @@
 // src/components/Card.jsx
 import React from 'react';
-
+import { Bookmark,Share2 } from 'lucide-react';
 const Card = ({ title, summary, link, category }) => {
     // Simple function to get a color based on category
     const getCategoryColor = () => {
@@ -22,14 +22,17 @@ const Card = ({ title, summary, link, category }) => {
             </div>
             <h2 className="text-xl font-bold text-gray-900 mb-2">{title}</h2>
             <p className="text-gray-600 mb-4">{summary}</p>
-            <a 
-                href={link} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="font-semibold text-indigo-600 hover:text-indigo-500 transition-colors duration-200"
-            >
-                Learn More &rarr;
-            </a>
+            <div className="flex justify-between items-center">
+                <button className="text-sm text-white bg-blue-600 px-4 py-2 rounded hover:bg-blue-700">
+            Read More
+            </button>
+            <button className="flex gap-2 text-sm text-white bg-blue-600 px-4 py-2 rounded hover:bg-blue-700">
+            <Share2 size={16} />
+            </button>
+            <button className="flex gap-2 text-sm text-white bg-blue-600 px-4 py-2 rounded hover:bg-blue-700">
+                <Bookmark size={16} />
+            </button>
+            </div>
         </div>
     );
 };

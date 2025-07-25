@@ -69,7 +69,7 @@ const App = () => {
           element={
             <>
               <Navbar />
-              <FilterNews />
+              <FilterNews/>
             </>
           }
         />
