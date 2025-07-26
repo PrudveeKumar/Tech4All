@@ -14,6 +14,7 @@ import LandingPage from './components/Landing-Pages/LandingPage';
 import AuthPage from './components/Landing-Pages/AuthPage';       
 import Footer from "./components/Footer";
 import FilterNews from "./components/FilterNews";
+import TrendingNews from "./components/TrendingNews";
 // Home content after login
 const Home = () => {
   return (
@@ -42,6 +43,7 @@ const App = () => {
             <>
               <Navbar />
               <Home />
+              <TrendingNews />
             </>
           }
         />
