@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Share2, Bookmark } from "lucide-react";
 import axios from 'axios';
 import Card from "./Card";
-
+import TrendingNews from './TrendingNews';
 const FilterNews = () => {
     const [items, setItems] = useState([]); // State to hold the data from the database
     const [loading, setLoading] = useState(true);
@@ -50,7 +50,8 @@ const FilterNews = () => {
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full p-3 mb-6 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-
+                <TrendingNews />
+                <h2>For you</h2>
                 <div className="grid gap-6">
                     {filteredNews.length > 0 ? (
                         filteredNews.map(item => (
