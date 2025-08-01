@@ -1,5 +1,41 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+
 const FeaturedAndMustRead = () => {
-    const mustRead = [
+    const [featuredArticle, setFeaturedArticle] = useState(null);
+    const [mustRead, setMustRead] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchContent = async () => {
+            try {
+                setLoading(true);
+                const response = await axios.get('http://localhost:5000/api/content');
+                
+                // Handle the new API response format
+                let newsArray = [];
+                if (response.data && response.data.success && response.data.data) {
+                    newsArray = response.data.data;
+                } else {
+                    // Fallback for old format
+                    newsArray = response.data || [];
+                }
+                
+                if (newsArray.length > 0) {
+                    setFeaturedArticle(newsArray[0]);
+                    setMustRead(newsArray.slice(1, 5));
+                }
+            } catch (err) {
+                console.error('Error fetching content:', err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchContent();
+    }, []);
+
+    const mustReadFallback = [
         { title: "AI to Automate 40% of Jobs by 2030", link: "#" },
         { title: "Cybersecurity Breaches at All-Time High", link: "#" },
         { title: "Top 5 AI Tools You Should Use Today", link: "#" },
@@ -30,9 +66,14 @@ const FeaturedAndMustRead = () => {
                 </h3>
 
                 <ul className="space-y-3">
-                    {mustRead.map((news, index) => (
-                        <li key={index} className="border-b pb-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
-                            <a href={news.link} className="text-sm md:text-base text-blue-600 dark:text-blue-400 hover:underline">
+                    {(mustRead.length > 0 ? mustRead : mustReadFallback).map((news, index) => (
+                        <li key={news._id || index} className="border-b pb-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
+                            <a 
+                                href={news.link} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-sm md:text-base text-blue-600 dark:text-blue-400 hover:underline"
+                            >
                                 {news.title}
                             </a>
                         </li>

@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import BreakingNewsTicker from "./components/BreakingNewsTicker";
 import FeaturedAndMustRead from "./components/FeaturedAndMustRead";
@@ -15,6 +15,8 @@ import AuthPage from './components/Landing-Pages/AuthPage';
 import Footer from "./components/Footer";
 import FilterNews from "./components/FilterNews";
 import TrendingNews from "./components/TrendingNews";
+import { useAuth } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
 // Home content after login
 const Home = () => {
   return (
@@ -29,73 +31,81 @@ const Home = () => {
 };
 
 const App = () => {
+  const { loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-xl">Loading...</div>
+      </div>
+    );
+  }
+
   return (
-    <Router>
-      <Routes>
-        {/* Public Landing and Auth */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
+    <Routes>
+      {/* Public Landing and Auth */}
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/auth" element={<AuthPage />} />
 
-        {/* Protected area with Navbar */}
-        <Route
-          path="/home"
-          element={
-            <>
-              <Navbar />
-              <Home />
-              <TrendingNews />
-            </>
-          }
-        />
-        <Route path="/login" element={<Login />} />
-        <Route
-          path="/jobs"
-          element={
-            <>
-              <Navbar />
-              <JobsSection />
-            </>
-          }
-        />
-        {/* <Route
-          path="/devices"
-          element={
-            <>
-              <Navbar />
-              <InnovativeDevicesSection />
-            </>
-          }
-        /> */}
-        <Route
-          path="/newsfilter"
-          element={
-            <>
-              <Navbar />
-              <FilterNews/>
-            </>
-          }
-        />
+      {/* Protected area with Navbar */}
+      <Route
+        path="/home"
+        element={
+          <ProtectedRoute>
+            <Navbar />
+            <Home />
+            <TrendingNews />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/jobs"
+        element={
+          <ProtectedRoute>
+            <Navbar />
+            <JobsSection />
+          </ProtectedRoute>
+        }
+      />
+      {/* <Route
+        path="/devices"
+        element={
+          <ProtectedRoute>
+            <Navbar />
+            <InnovativeDevicesSection />
+          </ProtectedRoute>
+        }
+      /> */}
+      <Route
+        path="/newsfilter"
+        element={
+          <ProtectedRoute>
+            <Navbar />
+            <FilterNews/>
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/chatbot"
-          element={
-            <>
-              <Navbar />
-              <TechChatBot />
-            </>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <>
-              <Navbar />
-              <ProfileSection />
-            </>
-          }
-        />
-      </Routes>
-    </Router>
+      <Route
+        path="/chatbot"
+        element={
+          <ProtectedRoute>
+            <Navbar />
+            <TechChatBot />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <Navbar />
+            <ProfileSection />
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
   );
 };
 

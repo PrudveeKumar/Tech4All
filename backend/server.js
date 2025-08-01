@@ -11,6 +11,8 @@ dotenv.config();
 // Connect to Database
 const connectDB = async () => {
     try {
+        console.log('Attempting to connect to MongoDB...');
+        console.log('MONGO_URI:', process.env.MONGO_URI);
         await mongoose.connect(process.env.MONGO_URI);
         console.log('MongoDB Connected...');
     } catch (err) {
@@ -24,13 +26,20 @@ setupCronJobs();
 const app = express();
 
 // Middleware
-app.use(cors()); // Enable CORS for all routes
+app.use(cors({
+  origin: ['http://localhost:3000', 'http://localhost:5173', 'https://accounts.google.com'],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+})); // Enable CORS for all routes
 app.use(express.json()); // To accept JSON data in the body
 
 // Define Routes
 app.use('/api/content', require('./routes/contentRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
+app.use('/api/jobs', require('./routes/jobRoutes.js'));
+app.use('/api/internships', require('./routes/internshipRoutes'));
 //fetchFromRSS();
 //fetchFromNewsAPI();
 const PORT = process.env.PORT || 5000;

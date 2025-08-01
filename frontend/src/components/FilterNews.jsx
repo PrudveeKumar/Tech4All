@@ -14,9 +14,17 @@ const FilterNews = () => {
             try {
                 // Replace with your actual API endpoint
                 const response = await axios.get('http://localhost:5000/api/content');
-                setItems(response.data); // Store the fetched data in state
+                
+                // Handle the new API response format
+                if (response.data && response.data.success && response.data.data) {
+                    setItems(response.data.data); // Get data from the data property
+                } else {
+                    // Fallback for old format
+                    setItems(response.data || []);
+                }
             } catch (error) {
                 console.error("Error fetching data:", error);
+                setItems([]); // Set empty array on error
             } finally {
                 setLoading(false);
             }
@@ -60,6 +68,7 @@ const FilterNews = () => {
                                 title={item.title}
                                 summary={item.summary}
                                 category={item.category}
+                                link={item.link}
                             />
                         ))
                     ) : (
