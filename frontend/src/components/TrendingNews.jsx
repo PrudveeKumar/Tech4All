@@ -11,9 +11,17 @@ const TrendingNews = () => {
             try {
                 // Fetch from your new backend endpoint
                 const response = await axios.get('http://localhost:5000/api/content/trending');
-                setTrendingItems(response.data);
+                
+                // Handle the new API response format
+                if (response.data && response.data.success && response.data.data) {
+                    setTrendingItems(response.data.data);
+                } else {
+                    // Fallback for old format or direct array
+                    setTrendingItems(response.data || []);
+                }
             } catch (error) {
                 console.error("Error fetching trending news:", error);
+                setTrendingItems([]);
             }
         };
 
@@ -34,6 +42,7 @@ const TrendingNews = () => {
                         title={item.title}
                         summary={item.summary}
                         category={item.category}
+                        link={item.link}
                     />
                 ))}
             </div>

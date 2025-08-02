@@ -12,9 +12,17 @@ const HomeFeed = () => {
         const fetchContent = async () => {
             try {
                 const response = await axios.get('http://localhost:5000/api/content');
-                setContent(response.data);
+                
+                // Handle the new API response format
+                if (response.data && response.data.success && response.data.data) {
+                    setContent(response.data.data);
+                } else {
+                    // Fallback for old format or direct array
+                    setContent(response.data || []);
+                }
             } catch (error) {
                 console.error("Error fetching content:", error);
+                setContent([]);
             } finally {
                 setLoading(false);
             }
