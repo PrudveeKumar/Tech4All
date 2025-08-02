@@ -5,7 +5,7 @@ const { fetchEnhancedRSSFeeds, fetchSpecializedTechNews } = require('./services/
 const { fetchAndCacheJobs } = require('./services/jobService');
 const { runAllCompanyScrapers } = require('./services/companyScraperService');
 const { fetchJobsFromJsearch } = require('./services/jsearchService');
-const { deleteOldInternships } = require('./services/cleanupService');
+const { deleteOldInternships, runComprehensiveCleanup, cleanupOrphanedBookmarks } = require('./services/cleanupService');
 const { runPlatformScrapers } = require('./services/platformScraperService');
 
 // Schedule tasks to be run on the server.
@@ -63,26 +63,42 @@ const setupCronJobs = () => {
         }
     });
 
-    // Daily at 2 AM - cleanup old data
-    cron.schedule('0 2 * * *', () => {
-        console.log('🧹 --- Running Daily Cleanup of Old Data ---');
-        deleteOldInternships();
+    // Daily at 2 AM - comprehensive cleanup of old data (preserving bookmarked content)
+    cron.schedule('0 2 * * *', async () => {
+        console.log('🧹 --- Running Daily Comprehensive Cleanup ---');
+        try {
+            await runComprehensiveCleanup();
+            await cleanupOrphanedBookmarks();
+        } catch (error) {
+            console.error('❌ Error in daily cleanup:', error);
+        }
     });
 
     // Weekly on Sunday at 1 AM - comprehensive cleanup and maintenance
     cron.schedule('0 1 * * 0', async () => {
         console.log('🔧 --- Running Weekly Maintenance ---');
         try {
-            // Clean up old content (older than 30 days)
+            // Clean up old content (older than 30 days) but preserve bookmarked items
             const Content = require('./models/contentModel');
+            const Bookmark = require('./models/bookmarkModel');
             const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+            
+            // Get all bookmarked content IDs to preserve them
+            const bookmarkedContent = await Bookmark.find({ 
+                itemType: 'news' 
+            }).distinct('itemId');
             
             const deletedContent = await Content.deleteMany({
                 createdAt: { $lt: thirtyDaysAgo },
-                score: { $lt: 10 } // Only delete low-score content
+                score: { $lt: 10 }, // Only delete low-score content
+                _id: { $nin: bookmarkedContent } // Preserve bookmarked content
             });
             
-            console.log(`🗑️ Cleaned up ${deletedContent.deletedCount} old, low-score content items`);
+            console.log(`🗑️ Weekly cleanup: Deleted ${deletedContent.deletedCount} old, low-score content items (preserved ${bookmarkedContent.length} bookmarked items)`);
+            
+            // Run comprehensive cleanup for any missed items
+            await runComprehensiveCleanup();
+            await cleanupOrphanedBookmarks();
             
             // Update content scores based on engagement (if you add analytics later)
             console.log('📊 Content score recalculation completed');

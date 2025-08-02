@@ -1,3 +1,5 @@
+import BookmarkButton from '../BookmarkButton';
+
 const JobCard = ({ job }) => {
     const handleApply = () => {
         if (job.applyLink) {
@@ -46,17 +48,37 @@ const JobCard = ({ job }) => {
 
             {/* Right Side: Apply */}
             <div className="mt-4 md:mt-0 md:ml-4 flex flex-col items-end">
-                <button
-                    onClick={handleApply}
-                    disabled={!job.applyLink}
-                    className={`px-4 py-2 rounded text-sm transition ${
-                        job.applyLink
-                            ? 'bg-blue-600 text-white hover:bg-blue-700'
-                            : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    }`}
-                >
-                    {job.applyLink ? 'Apply Now' : 'No Link Available'}
-                </button>
+                <div className="flex items-center gap-2 mb-2">
+                    <BookmarkButton 
+                        item={{
+                            _id: job._id || job.id,
+                            title: job.title,
+                            description: job.description,
+                            companyName: job.company,
+                            location: job.location,
+                            applyLink: job.applyLink,
+                            companyLogo: job.companyLogo,
+                            type: job.type,
+                            experience: job.experience,
+                            source: job.source,
+                            createdAt: job.createdAt
+                        }}
+                        itemType="internship" 
+                        userId="default-user"
+                        size="small"
+                    />
+                    <button
+                        onClick={handleApply}
+                        disabled={!job.applyLink}
+                        className={`px-4 py-2 rounded text-sm transition ${
+                            job.applyLink
+                                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        }`}
+                    >
+                        {job.applyLink ? 'Apply Now' : 'No Link Available'}
+                    </button>
+                </div>
                 
                 {job.createdAt && (
                     <p className="text-xs text-gray-500 mt-2">

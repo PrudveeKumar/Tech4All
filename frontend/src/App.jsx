@@ -15,6 +15,7 @@ import AuthPage from './components/Landing-Pages/AuthPage';
 import Footer from "./components/Footer";
 import FilterNews from "./components/FilterNews";
 import TrendingNews from "./components/TrendingNews";
+import SavedItemsPage from "./components/SavedItemsPage";
 import { useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 // Home content after login
@@ -102,6 +103,15 @@ const App = () => {
           <ProtectedRoute>
             <Navbar />
             <ProfileSection />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/saved"
+        element={
+          <ProtectedRoute>
+            <Navbar />
+            <SavedItemsPage />
           </ProtectedRoute>
         }
       />

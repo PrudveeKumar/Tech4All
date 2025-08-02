@@ -14,6 +14,7 @@ const Navbar = () => {
         { label: "Jobs", path: "/jobs" },
         { label: "FilterNews", path: "/newsfilter" },
         { label: "Tech ChatBot", path: "/chatbot" },
+        { label: "Saved Items", path: "/saved" },
         { label: "Profile", path: "/profile" },
     ];
 

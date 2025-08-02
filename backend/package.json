@@ -15,7 +15,16 @@
     "pm2:monit": "pm2 monit",
     "logs:clear": "rm -rf logs/*.log",
     "setup:indexes": "node -e \"require('./database/indexes')()\"",
-    "setup:production": "npm install --production && npm run setup:indexes"
+    "setup:production": "npm install --production && npm run setup:indexes",
+    
+    "populate:atlas": "node scripts/populateAtlas.js",
+    "deploy:fresh": "npm run populate:atlas",
+    
+    "migrate:atlas": "node scripts/migrateToAtlas.js",
+    "migrate:content": "node -e \"require('./scripts/migrateToAtlas').migrateContentImages()\"",
+    "migrate:internships": "node -e \"require('./scripts/migrateToAtlas').migrateInternshipLogos()\"",
+    "backup:local": "mongodump --host localhost:27017 --db tech4all --out ./backup/",
+    "restore:atlas": "mongorestore --uri $MONGO_URI --db tech4all ./backup/tech4all/"
   },
   "keywords": [],
   "author": "",
@@ -35,6 +44,7 @@
     "google-auth-library": "^10.2.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.18.0",
     "mongoose": "^8.16.4",
     "morgan": "^1.10.1",
     "node-cron": "^4.2.1",

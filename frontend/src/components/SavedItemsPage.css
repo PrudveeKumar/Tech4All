@@ -1,0 +1,572 @@
+/* SavedItemsPage.css - Styles for saved items dashboard */
+
+.saved-items-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+/* Header */
+.saved-items-header {
+    margin-bottom: 2rem;
+}
+
+.saved-items-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 1.5rem 0;
+}
+
+.saved-items-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    max-width: 600px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #3b82f6;
+    line-height: 1;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-top: 0.5rem;
+}
+
+/* Filters */
+.saved-items-filters {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filter-group label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.875rem;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    transition: border-color 0.2s ease;
+}
+
+.filter-group select:focus,
+.filter-group input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Loading State */
+.saved-items-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e5e7eb;
+    border-top: 4px solid #3b82f6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Bulk Actions */
+.bulk-actions {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 0.5rem;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.bulk-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.bulk-buttons button {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.bulk-buttons button:first-child {
+    background: #3b82f6;
+    color: white;
+}
+
+.bulk-buttons button:first-child:hover {
+    background: #2563eb;
+}
+
+.bulk-buttons button.danger {
+    background: #ef4444;
+    color: white;
+}
+
+.bulk-buttons button.danger:hover {
+    background: #dc2626;
+}
+
+.bulk-buttons button:last-child {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.bulk-buttons button:last-child:hover {
+    background: #e5e7eb;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6b7280;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #374151;
+    margin: 0 0 0.5rem 0;
+}
+
+.empty-state p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Bookmark Cards */
+.saved-items-list {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.bookmark-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+.bookmark-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-color: #d1d5db;
+}
+
+.bookmark-card.selected {
+    border-color: #3b82f6;
+    background: #f8fafc;
+}
+
+.bookmark-card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.bookmark-type-icon {
+    font-size: 1.5rem;
+}
+
+.bookmark-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.bookmark-type {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+    text-transform: capitalize;
+}
+
+.bookmark-date {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.bookmark-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.bookmark-card-content {
+    margin-bottom: 1rem;
+}
+
+.bookmark-title {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.bookmark-title a {
+    color: #111827;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bookmark-title a:hover {
+    color: #3b82f6;
+}
+
+.bookmark-summary {
+    margin: 0 0 1rem 0;
+    color: #6b7280;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.bookmark-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.detail-item {
+    font-size: 0.875rem;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.detail-item.deadline.urgent {
+    color: #ef4444;
+    font-weight: 600;
+}
+
+.bookmark-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.tag {
+    background: #f3f4f6;
+    color: #374151;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.bookmark-notes {
+    background: #f9fafb;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.notes-toggle {
+    background: none;
+    border: none;
+    color: #3b82f6;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 0.5rem;
+}
+
+.notes-toggle:hover {
+    color: #2563eb;
+}
+
+.notes-content {
+    margin: 0;
+    color: #374151;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.bookmark-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #f3f4f6;
+}
+
+.status-select {
+    padding: 0.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    background: white;
+    cursor: pointer;
+}
+
+.view-count {
+    font-size: 0.875rem;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.delete-button {
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    transition: color 0.2s ease;
+}
+
+.delete-button:hover {
+    color: #ef4444;
+    background: #fef2f2;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .saved-items-page {
+        padding: 1rem 0.5rem;
+    }
+    
+    .saved-items-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .saved-items-stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+    }
+    
+    .stat-card {
+        padding: 1rem 0.75rem;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .saved-items-filters {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 1rem;
+    }
+    
+    .bulk-actions {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+    
+    .bulk-buttons {
+        justify-content: center;
+    }
+    
+    .bookmark-card {
+        padding: 1rem;
+    }
+    
+    .bookmark-card-header {
+        flex-wrap: wrap;
+    }
+    
+    .bookmark-details {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .bookmark-card-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+    
+    .bookmark-card-actions > * {
+        justify-self: stretch;
+        text-align: center;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .saved-items-page {
+        background: #111827;
+        color: #f9fafb;
+    }
+    
+    .saved-items-header h1 {
+        color: #f9fafb;
+    }
+    
+    .stat-card {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    
+    .stat-label {
+        color: #9ca3af;
+    }
+    
+    .saved-items-filters {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    
+    .filter-group label {
+        color: #d1d5db;
+    }
+    
+    .filter-group select,
+    .filter-group input {
+        background: #374151;
+        border-color: #4b5563;
+        color: #f9fafb;
+    }
+    
+    .bookmark-card {
+        background: #1f2937;
+        border-color: #374151;
+    }
+    
+    .bookmark-card.selected {
+        background: #1e3a8a;
+        border-color: #3b82f6;
+    }
+    
+    .bookmark-card-header {
+        border-color: #374151;
+    }
+    
+    .bookmark-type {
+        color: #d1d5db;
+    }
+    
+    .bookmark-date {
+        color: #9ca3af;
+    }
+    
+    .bookmark-title a {
+        color: #f9fafb;
+    }
+    
+    .bookmark-summary {
+        color: #d1d5db;
+    }
+    
+    .detail-item {
+        color: #9ca3af;
+    }
+    
+    .tag {
+        background: #374151;
+        color: #d1d5db;
+    }
+    
+    .bookmark-notes {
+        background: #374151;
+    }
+    
+    .notes-content {
+        color: #d1d5db;
+    }
+    
+    .bookmark-card-actions {
+        border-color: #374151;
+    }
+    
+    .status-select {
+        background: #374151;
+        border-color: #4b5563;
+        color: #f9fafb;
+    }
+    
+    .view-count {
+        color: #9ca3af;
+    }
+    
+    .delete-button {
+        color: #9ca3af;
+    }
+    
+    .delete-button:hover {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+    }
+}

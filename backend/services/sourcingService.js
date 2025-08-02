@@ -1,6 +1,7 @@
 // services/sourcingService.js
 const Parser = require('rss-parser');
 const Content = require('../models/contentModel');
+const imageService = require('./imageService');
 
 const parser = new Parser();
 
@@ -204,13 +205,41 @@ const fetchFromRSS = async () => {
 
                 const score = calculateImportanceScore(item.title, item.contentSnippet || '', item.link);
                 
+                // Enhanced image processing
+                const imageData = await imageService.getContentImage({
+                    title: item.title,
+                    category: 'AI Tool',
+                    imageUrl: finalImageUrl
+                });
+                
                 const newContent = new Content({
                     title: item.title,
                     summary: item.contentSnippet || 'No summary available.',
                     link: item.link,
                     category: 'AI Tool',
                     score: score,
-                    imageUrl: finalImageUrl // Use the final determined image URL
+                    
+                    // New enhanced image structure
+                    images: imageData,
+                    
+                    // Keep legacy field for backward compatibility
+                    imageUrl: finalImageUrl,
+                    
+                    // Enhanced metadata
+                    metadata: {
+                        wordCount: (item.contentSnippet || '').split(' ').length,
+                        readingTime: Math.max(1, Math.ceil((item.contentSnippet || '').split(' ').length / 200)),
+                        hasLongContent: (item.contentSnippet || '').length > 500
+                    },
+                    
+                    // Source information
+                    source: {
+                        name: 'RSS Feed',
+                        domain: new URL(item.link).hostname,
+                        credibilityScore: sourceScores[new URL(item.link).hostname] || 5
+                    },
+                    
+                    publishedAt: item.pubDate ? new Date(item.pubDate) : new Date()
                 });
                 await newContent.save();
                 
@@ -262,13 +291,41 @@ const fetchFromNewsAPI = async () => {
                 // Use 'article.description' for the summary
                 const score = calculateImportanceScore(article.title, article.description || '', article.url);
 
+                // Enhanced image processing for NewsAPI content
+                const imageData = await imageService.getContentImage({
+                    title: article.title,
+                    category: 'Tech Internships',
+                    imageUrl: finalImageUrl
+                });
+
                 const newContent = new Content({
                     title: article.title,
-                    summary: article.description || 'No summary available.', // Corrected property
+                    summary: article.description || 'No summary available.',
                     link: article.url,
-                    category: 'Internship', // Changed to match the query
+                    category: 'Tech Internships',
                     score: score,
-                    imageUrl: article.urlToImage || null // Use null for no image
+                    
+                    // New enhanced image structure
+                    images: imageData,
+                    
+                    // Keep legacy field for backward compatibility
+                    imageUrl: finalImageUrl,
+                    
+                    // Enhanced metadata
+                    metadata: {
+                        wordCount: (article.description || '').split(' ').length,
+                        readingTime: Math.max(1, Math.ceil((article.description || '').split(' ').length / 200)),
+                        hasLongContent: (article.description || '').length > 500
+                    },
+                    
+                    // Source information
+                    source: {
+                        name: article.source?.name || 'NewsAPI',
+                        domain: new URL(article.url).hostname,
+                        credibilityScore: sourceScores[new URL(article.url).hostname] || 5
+                    },
+                    
+                    publishedAt: article.publishedAt ? new Date(article.publishedAt) : new Date()
                 });
                 await newContent.save();
                 

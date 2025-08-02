@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import ImageWithFallback from './common/ImageWithFallback';
+import BookmarkButton from './BookmarkButton';
 
 const FeaturedAndMustRead = () => {
     const [featuredArticle, setFeaturedArticle] = useState(null);
@@ -46,10 +48,15 @@ const FeaturedAndMustRead = () => {
         <section className="max-w-7xl mx-auto mt-4 md:mt-24 px-4 md:flex md:space-x-8">
             {/* Featured Article (Left Side) */}
             <div className="md:w-1/2 mb-8 md:mb-0">
-                <img
+                <ImageWithFallback
                     src="https://source.unsplash.com/featured/?technology"
                     alt="Featured"
                     className="w-full h-56 md:h-72 object-cover rounded-lg shadow-md"
+                    placeholder="tech"
+                    fallbackImages={[
+                        'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=800&h=600&fit=crop',
+                        'https://via.placeholder.com/800x600/f8f9fa/6c757d?text=Featured+Tech+News'
+                    ]}
                 />
                 <h2 className="text-lg md:text-2xl font-bold mt-4 mb-2 text-gray-900 dark:text-white">
                     The Future of AI: How It's Reshaping Our Lives
@@ -68,14 +75,25 @@ const FeaturedAndMustRead = () => {
                 <ul className="space-y-3">
                     {(mustRead.length > 0 ? mustRead : mustReadFallback).map((news, index) => (
                         <li key={news._id || index} className="border-b pb-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition">
-                            <a 
-                                href={news.link} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="text-sm md:text-base text-blue-600 dark:text-blue-400 hover:underline"
-                            >
-                                {news.title}
-                            </a>
+                            <div className="flex items-center justify-between">
+                                <a 
+                                    href={news.link} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="text-sm md:text-base text-blue-600 dark:text-blue-400 hover:underline flex-1"
+                                >
+                                    {news.title}
+                                </a>
+                                {news._id && (
+                                    <BookmarkButton 
+                                        item={news}
+                                        itemType="news" 
+                                        userId="default-user"
+                                        size="small"
+                                        className="ml-2"
+                                    />
+                                )}
+                            </div>
                         </li>
                     ))}
                 </ul>

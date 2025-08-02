@@ -1,6 +1,8 @@
 
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import ImageWithFallback from './common/ImageWithFallback';
+import BookmarkButton from './BookmarkButton';
 
 const LatestNews = () => {
     const [newsData, setNewsData] = useState([]);
@@ -28,7 +30,7 @@ const LatestNews = () => {
                         id: item._id,
                         title: item.title,
                         link: item.link,
-                        image: item.imageUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(item.title.split(' ')[0])}&background=0066cc&color=ffffff&size=60x40`,
+                        image: item.imageUrl,
                         category: item.category,
                         summary: item.summary,
                         createdAt: item.createdAt
@@ -101,14 +103,30 @@ const LatestNews = () => {
                                 </span>
                             )}
                         </div>
-                        <img 
-                            src={news.image} 
-                            alt={news.title} 
-                            className="w-12 h-8 object-cover ml-3 hidden md:block rounded-sm"
-                            onError={(e) => {
-                                e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(news.title.split(' ')[0])}&background=0066cc&color=ffffff&size=60x40`;
-                            }}
-                        />
+                        <div className="flex items-center gap-2 ml-3">
+                            <BookmarkButton 
+                                item={{
+                                    _id: news.id,
+                                    title: news.title,
+                                    summary: news.summary,
+                                    link: news.link,
+                                    category: news.category,
+                                    imageUrl: news.image
+                                }}
+                                itemType="news" 
+                                userId="default-user"
+                                size="small"
+                            />
+                            <ImageWithFallback
+                                src={news.image} 
+                                alt={news.title} 
+                                className="w-12 h-8 object-cover hidden md:block rounded-sm"
+                                placeholder="tech"
+                                fallbackImages={[
+                                    `https://ui-avatars.com/api/?name=${encodeURIComponent(news.title.split(' ')[0])}&background=0066cc&color=ffffff&size=60x40`
+                                ]}
+                            />
+                        </div>
                     </li>
                 ))}
             </ul>
