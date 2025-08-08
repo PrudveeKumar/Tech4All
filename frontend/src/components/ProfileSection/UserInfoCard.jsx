@@ -9,49 +9,39 @@ const UserInfoCard = () => {
     const { profile, loading, error, fetchProfile } = useUserProfile();
     const [showEditForm, setShowEditForm] = useState(false);
 
-    // Debug logging
-    console.log('UserInfoCard - Auth user:', user);
-    console.log('UserInfoCard - Profile data:', profile);
-    console.log('UserInfoCard - Loading:', loading);
-    console.log('UserInfoCard - Error:', error);
-
-    // Use profile data if available, fallback to user data from auth context
     const userData = profile || user;
 
-    // Format the member since date
     const formatMemberSince = (createdAt) => {
         if (!createdAt) return '2025';
         try {
-            const date = new Date(createdAt);
-            return date.getFullYear();
+            return new Date(createdAt).getFullYear();
         } catch {
             return '2025';
         }
     };
 
-    // Get user's initials for avatar fallback
     const getInitials = (name) => {
         if (!name) return 'U';
         return name.split(' ').map(n => n[0]).join('').toUpperCase();
     };
 
     const handleEditSuccess = () => {
-        fetchProfile(); // Refresh the profile data
+        fetchProfile();
     };
 
     if (loading) {
         return (
-            <div className="bg-gray-900 text-white p-6 rounded-lg shadow-md w-full md:w-1/3 flex items-center justify-center">
-                <Loader className="animate-spin" size={32} />
+            <div className="bg-white p-6 rounded-2xl shadow-sm w-full md:w-1/3 flex items-center justify-center">
+                <Loader className="animate-spin text-red-500" size={28} />
             </div>
         );
     }
 
     if (error) {
         return (
-            <div className="bg-gray-900 text-white p-6 rounded-lg shadow-md w-full md:w-1/3">
-                <div className="text-red-400 text-center">
-                    <p>Error loading profile</p>
+            <div className="bg-white p-6 rounded-2xl shadow-sm w-full md:w-1/3">
+                <div className="text-red-500 text-center">
+                    <p className="font-medium">Error loading profile</p>
                     <p className="text-sm">{error}</p>
                 </div>
             </div>
@@ -59,133 +49,92 @@ const UserInfoCard = () => {
     }
 
     return (
-        <div className="bg-gray-900 text-white p-6 rounded-lg shadow-md w-full md:w-1/3">
+        <div className="bg-white text-gray-800 p-6 rounded-2xl shadow-sm transition-all duration-300 border border-gray-100">
+            
             {/* Profile Picture */}
             <div className="flex justify-center mb-4">
                 {userData?.picture ? (
                     <img
                         src={userData.picture}
                         alt="User"
-                        className="rounded-full w-24 h-24 object-cover border-2 border-blue-500"
+                        className="rounded-full w-28 h-28 object-cover border-2 border-red-400 shadow-sm"
                     />
                 ) : (
-                    <div className="rounded-full w-24 h-24 bg-blue-600 flex items-center justify-center text-2xl font-bold">
+                    <div className="rounded-full w-28 h-28 bg-red-400 flex items-center justify-center text-2xl font-bold text-white shadow-sm">
                         {getInitials(userData?.name)}
                     </div>
                 )}
             </div>
 
-            {/* User Info */}
-            <h2 className="text-xl font-semibold text-center mb-2">
+            {/* Name */}
+            <h2 className="text-xl font-semibold text-center mb-1">
                 {userData?.name || 'Anonymous User'}
             </h2>
-            
-            {/* Job Title & Company */}
+
+            {/* Job Title */}
             {userData?.jobTitle && (
-                <div className="text-center text-blue-400 text-sm mb-2">
+                <p className="text-center text-gray-500 text-sm mb-3">
                     {userData.jobTitle} {userData?.company && `at ${userData.company}`}
-                </div>
+                </p>
             )}
-            
+
             {/* Bio */}
             {userData?.bio && (
-                <p className="text-gray-300 text-sm text-center mb-4 italic">
+                <p className="text-gray-600 text-sm text-center mb-5 italic">
                     "{userData.bio}"
                 </p>
             )}
-            
-            <div className="flex items-center justify-center text-gray-400 text-sm mb-4">
-                <Mail size={16} className="mr-2" />
+
+            {/* Contact */}
+            <div className="flex items-center justify-center text-gray-600 text-sm mb-5">
+                <Mail size={16} className="mr-2 text-red-500" />
                 <p>{userData?.email || 'No email provided'}</p>
             </div>
 
-            <div className="mt-4 space-y-2 text-sm text-gray-300">
-                {/* Phone */}
+            {/* Additional Info */}
+            <div className="mt-2 space-y-3 text-sm border-t pt-4 border-gray-100">
                 {userData?.phone && (
-                    <div className="flex items-center">
-                        <Phone size={16} className="mr-2" />
-                        <span>{userData.phone}</span>
-                    </div>
+                    <InfoItem icon={<Phone size={16} />} text={userData.phone} />
                 )}
-                
-                {/* Location */}
                 {(userData?.location?.city || userData?.location?.country) && (
-                    <div className="flex items-center">
-                        <MapPin size={16} className="mr-2" />
-                        <span>
-                            {userData.location.city}
-                            {userData.location.city && userData.location.country && ', '}
-                            {userData.location.country}
-                        </span>
-                    </div>
+                    <InfoItem 
+                        icon={<MapPin size={16} />} 
+                        text={`${userData.location.city || ''}${userData.location.city && userData.location.country ? ', ' : ''}${userData.location.country || ''}`} 
+                    />
                 )}
-                
-                {/* Experience */}
                 {userData?.experience && (
-                    <div className="flex items-center">
-                        <Briefcase size={16} className="mr-2" />
-                        <span><strong>Experience:</strong> {userData.experience}</span>
-                    </div>
+                    <InfoItem icon={<Briefcase size={16} />} text={`Experience: ${userData.experience}`} />
                 )}
-                
-                {/* Education */}
                 {userData?.education?.degree && (
-                    <div className="flex items-center">
-                        <GraduationCap size={16} className="mr-2" />
-                        <span>
-                            {userData.education.degree}
-                            {userData.education.institution && ` - ${userData.education.institution}`}
-                        </span>
-                    </div>
+                    <InfoItem 
+                        icon={<GraduationCap size={16} />} 
+                        text={`${userData.education.degree}${userData.education.institution ? ` - ${userData.education.institution}` : ''}`} 
+                    />
                 )}
-                
-                <div className="flex items-center">
-                    <User size={16} className="mr-2" />
-                    <span><strong>User ID:</strong> {userData?._id?.slice(-6) || 'N/A'}</span>
-                </div>
-                
-                <div className="flex items-center">
-                    <Calendar size={16} className="mr-2" />
-                    <span><strong>Member since:</strong> {formatMemberSince(userData?.createdAt)}</span>
-                </div>
+                <InfoItem icon={<User size={16} />} text={`User ID: ${userData?._id?.slice(-6) || 'N/A'}`} />
+                <InfoItem icon={<Calendar size={16} />} text={`Member since: ${formatMemberSince(userData?.createdAt)}`} />
             </div>
 
             {/* Social Links */}
             {userData?.socialLinks && Object.values(userData.socialLinks).some(link => link) && (
-                <div className="mt-4">
+                <div className="mt-5 border-t pt-4 border-gray-100">
                     <h4 className="text-sm font-semibold mb-2">Social Links</h4>
-                    <div className="flex space-x-3">
-                        {userData.socialLinks.linkedin && (
-                            <a href={userData.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
-                                <Linkedin size={18} />
-                            </a>
-                        )}
-                        {userData.socialLinks.github && (
-                            <a href={userData.socialLinks.github} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-300">
-                                <Github size={18} />
-                            </a>
-                        )}
-                        {userData.socialLinks.twitter && (
-                            <a href={userData.socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">
-                                <Twitter size={18} />
-                            </a>
-                        )}
-                        {userData.socialLinks.portfolio && (
-                            <a href={userData.socialLinks.portfolio} target="_blank" rel="noopener noreferrer" className="text-green-400 hover:text-green-300">
-                                <Globe size={18} />
-                            </a>
-                        )}
+                    <div className="flex space-x-4">
+                        <SocialIcon href={userData.socialLinks.linkedin} icon={<Linkedin size={18} />} />
+                        <SocialIcon href={userData.socialLinks.github} icon={<Github size={18} />} />
+                        <SocialIcon href={userData.socialLinks.twitter} icon={<Twitter size={18} />} />
+                        <SocialIcon href={userData.socialLinks.portfolio} icon={<Globe size={18} />} />
                     </div>
                 </div>
             )}
 
             {/* Skills */}
             {userData?.skills && userData.skills.length > 0 && (
-                <div className="mt-4">
+                <div className="mt-5 border-t pt-4 border-gray-100">
                     <h4 className="text-sm font-semibold mb-2">Skills</h4>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-2">
                         {userData.skills.slice(0, 6).map((skill, index) => (
-                            <span key={index} className="bg-blue-600 text-xs px-2 py-1 rounded">
+                            <span key={index} className="bg-red-50 text-red-700 text-xs px-2 py-1 rounded-full">
                                 {skill}
                             </span>
                         ))}
@@ -196,20 +145,19 @@ const UserInfoCard = () => {
                 </div>
             )}
 
-            {/* Account Type Badge & Edit Button */}
-            <div className="mt-4 text-center space-y-2">
-                <span className="inline-block bg-blue-600 text-white px-3 py-1 rounded-full text-xs">
+            {/* Badge & Edit Button */}
+            <div className="mt-6 text-center space-y-3">
+                <span className="inline-block bg-red-500 text-white px-3 py-1 rounded-full text-xs font-medium shadow-sm">
                     {userData?.name ? 'Active Member' : 'Guest User'}
                 </span>
-                
                 <button
                     onClick={() => setShowEditForm(true)}
-                    className="block w-full bg-gray-700 hover:bg-gray-600 text-white py-2 px-4 rounded text-sm transition"
+                    className="block w-full bg-gray-50 hover:bg-gray-100 text-gray-800 py-2 px-4 rounded-lg text-sm font-medium transition"
                 >
                     Edit Profile
                 </button>
             </div>
-            
+
             {/* Edit Form Modal */}
             {showEditForm && (
                 <ProfileEditForm
@@ -221,5 +169,25 @@ const UserInfoCard = () => {
         </div>
     );
 };
+
+// Small components for cleaner JSX
+const InfoItem = ({ icon, text }) => (
+    <div className="flex items-center text-gray-600">
+        <span className="mr-2 text-red-500">{icon}</span>
+        <span>{text}</span>
+    </div>
+);
+
+const SocialIcon = ({ href, icon }) =>
+    href ? (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gray-500 hover:text-red-500 transition"
+        >
+            {icon}
+        </a>
+    ) : null;
 
 export default UserInfoCard;

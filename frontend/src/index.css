@@ -2,21 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes marquee {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
+/* Apply global font styles from your HTML snippet */
+body {
+  font-family: 'Georgia', serif; /* Apply Georgia font family */
+  color: #111827; /* Set default text color to dark gray */
+  /* Other default body styles if needed */
 }
 
-.animate-marquee {
-  animation: marquee 50s linear infinite;
-  white-space: nowrap;
+/*
+  You can also ensure specific elements inherit or explicitly use Georgia if needed,
+  though Tailwind's `font-serif` utility (used in the component) typically includes Georgia.
+  If you want *only* Georgia and no other serif fallbacks, you might need a custom Tailwind config.
+*/
+h1, h2, h3, p, a {
+  /* You might add specific font weights or sizes here if not handled by Tailwind classes */
+  /* For example, ensuring the headline font weight is consistently applied */
 }
 
-.no-scrollbar::-webkit-scrollbar {
-    display: none;
+/* If you have custom scrollbar styles you want applied globally */
+.scrollbar-thin {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #ccc #f1f1f1; /* thumb and track color */
 }
 
-.no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+.scrollbar-thin::-webkit-scrollbar {
+  width: 8px; /* for vertical scrollbar */
+  height: 8px; /* for horizontal scrollbar */
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: #f1f1f1; /* color of the tracking area */
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #ccc; /* color of the scroll thumb */
+  border-radius: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #aaa; /* color of the scroll thumb on hover */
 }

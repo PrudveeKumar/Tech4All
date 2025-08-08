@@ -46,7 +46,7 @@ const FeaturedAndMustRead = () => {
             {/* Must Read Articles (Right Side) */}
             <div className="md:w-1/2">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Must Read</h2>
-                <div className="space-y-4">
+                <div className="space-y-4 bg-blue-950">
                     {mustReadArticles.length > 0 ? (
                         mustReadArticles.map((article, index) => (
                             <NewsCard
@@ -66,7 +66,7 @@ const FeaturedAndMustRead = () => {
                                 "Top 5 AI Tools You Should Use Today",
                                 "Why Quantum Computing Matters Now"
                             ].map((title, index) => (
-                                <div key={index} className="bg-gray-100 p-4 rounded-lg">
+                                <div key={index} className="bg-blue-50 p-4 rounded-lg">
                                     <h3 className="font-semibold text-gray-700">{title}</h3>
                                     <p className="text-sm text-gray-500 mt-1">Placeholder article</p>
                                 </div>

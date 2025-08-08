@@ -1,137 +1,150 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Menu, X, LogOut, User } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom'; // Using NavLink for active styles
+import { Menu, X, LogOut, User, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [showUserMenu, setShowUserMenu] = useState(false);
-    const { user, logout } = useAuth();
-    const userMenuRef = useRef(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const userMenuRef = useRef(null);
 
-    const menuItems = [
-        { label: "TechNews", path: "/home" },
-        { label: "Jobs", path: "/jobs" },
-        { label: "FilterNews", path: "/newsfilter" },
-        { label: "Tech ChatBot", path: "/chatbot" },
-        { label: "Saved Items", path: "/saved" },
-        { label: "Profile", path: "/profile" },
-    ];
+  const menuItems = [
+    { label: "TechNews", path: "/home" },
+    { label: "Jobs", path: "/jobs" },
+    { label: "FilterNews", path: "/newsfilter" },
+    { label: "Tech ChatBot", path: "/chatbot" },
+    { label: "Saved Items", path: "/saved" },
+  ];
 
-    const handleLogout = () => {
-        logout();
-        setShowUserMenu(false);
+  // Close user menu on click outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setIsUserMenuOpen(false);
+      }
     };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
-    // Close user menu when clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
-                setShowUserMenu(false);
-            }
-        };
+  const handleLogout = () => {
+    logout();
+    setIsUserMenuOpen(false);
+    setIsMobileMenuOpen(false);
+  };
+  
+  // Style for active NavLink
+  const activeLinkStyle = {
+    color: '#FF0000', // A nice red from Tailwind's 'red-400'
+  };
 
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, []);
+  return (
+    <nav className="fixed top-0 left-0 w-full z-50 bg-slate-900/90 backdrop-blur-lg border-b border-white/40 shadow-md">
+      <div className="max-w-7xl mx-auto flex justify-between items-center px-4 py-3">
+        
+        {/* Logo */}
+        <Link to="/home" className="flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
+<div className="rounded-full ring-4 ring-[#FF0000]/60 bg-white/10 border border-white/70">
+  <img
+    src="/android-chrome-192x192.png"
+    alt="Logo"
+    className="w-9 h-9 rounded-full border border-white/80"
+  />
+</div>
+          <span className="text-xl font-bold tracking-wide bg-gradient-to-r from-red-600 to-red-400 bg-clip-text text-transparent">
+            Tech4All
+          </span>
+        </Link>
 
-    return (
-        <nav className="fixed top-0 left-0 w-full bg-black text-white px-4 py-2 flex items-center shadow-md z-50">
-            <Link to="/" className="flex items-center">
-                <img src="/android-chrome-192x192.png" alt="Logo" className="h-8 w-8 object-contain" />
-            </Link>
-            <div className="flex items-center ml-auto">
-                {/* Desktop Menu */}
-                <div className="hidden md:flex space-x-6 text-[16px] items-center">
-                    {menuItems.map((item, index) => (
-                        <Link 
-                            key={index} 
-                            to={item.path}
-                            className="cursor-pointer hover:text-blue-400 transition"
-                        >
-                            {item.label}
-                        </Link>
-                    ))}
-                    
-                    {/* User Menu */}
-                    <div className="relative" ref={userMenuRef}>
-                        <button
-                            onClick={() => setShowUserMenu(!showUserMenu)}
-                            className="flex items-center space-x-2 hover:text-blue-400 transition"
-                        >
-                            <User size={20} />
-                            <span className="text-sm">{user?.name || 'User'}</span>
-                        </button>
-                        
-                        {showUserMenu && (
-                            <div className="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg py-2 z-50">
-                                <Link 
-                                    to="/profile" 
-                                    className="block px-4 py-2 hover:bg-gray-100 transition"
-                                    onClick={() => setShowUserMenu(false)}
-                                >
-                                    <User size={16} className="inline mr-2" />
-                                    Profile
-                                </Link>
-                                <button
-                                    onClick={handleLogout}
-                                    className="w-full text-left px-4 py-2 hover:bg-gray-100 transition text-red-600"
-                                >
-                                    <LogOut size={16} className="inline mr-2" />
-                                    Logout
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </div>
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center gap-6 text-sm text-slate-300">
+          {menuItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              style={({ isActive }) => (isActive ? activeLinkStyle : undefined)}
+              className="hover:text-[#FF0000] transition-colors duration-300"
+            >
+              {item.label}
+            </NavLink>
+          ))}
 
-                {/* Hamburger Icon */}
-                <div className="md:hidden cursor-pointer ml-4" onClick={() => setIsOpen(!isOpen)}>
-                    {isOpen ? <X size={24}/> : <Menu size={24}/>}
-                </div>
-            </div>
-
-            {/* Mobile Menu */}
-            {isOpen && (
-                <div className="absolute top-12 left-0 w-full bg-gray-800 text-center py-2 md:hidden">
-                    <div className="flex flex-col space-y-2 text-[14px]">
-                        {menuItems.map((item, index) => (
-                            <Link 
-                                key={index} 
-                                to={item.path}
-                                onClick={() => setIsOpen(false)} // Close menu on click
-                                className="hover:text-blue-400 transition"
-                            >
-                                {item.label}
-                            </Link>
-                        ))}
-                        <div className="border-t border-gray-600 pt-2 mt-2">
-                            <Link 
-                                to="/profile"
-                                onClick={() => setIsOpen(false)}
-                                className="block hover:text-blue-400 transition"
-                            >
-                                <User size={16} className="inline mr-2" />
-                                Profile ({user?.name})
-                            </Link>
-                            <button
-                                onClick={() => {
-                                    handleLogout();
-                                    setIsOpen(false);
-                                }}
-                                className="block w-full text-center hover:text-red-400 transition mt-2"
-                            >
-                                <LogOut size={16} className="inline mr-2" />
-                                Logout
-                            </button>
-                        </div>
-                    </div>
-                </div>
+          {/* User Dropdown */}
+          <div className="relative" ref={userMenuRef}>
+            <button
+              onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-[#FF0000]/60 transition-colors duration-300"
+            >
+              <User size={18} className="text-slate-400" />
+              <span className="font-medium">{user?.name || 'User'}</span>
+              <ChevronDown size={16} className={`text-slate-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {isUserMenuOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-slate-800 border border-slate-700 rounded-lg shadow-xl py-2 z-50 animate-fade-in-down">
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-3 px-4 py-2 text-slate-300 hover:bg-slate-700 transition-colors duration-200"
+                  onClick={() => setIsUserMenuOpen(false)}
+                >
+                  <User size={16} />
+                  <span>Profile</span>
+                </Link>
+                <div className="my-1 h-px bg-slate-700" />
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-3 text-left px-4 py-2 text-red-400 hover:bg-red-900/10 hover:text-[#FF0000]/60 transition-colors duration-200"
+                >
+                  <LogOut size={16} />
+                  <span>Logout</span>
+                </button>
+              </div>
             )}
-        </nav>
-    );
+          </div>
+        </div>
+
+        {/* Mobile Hamburger */}
+        <button className="md:hidden text-slate-300 focus:outline-none" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+          {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+        </button>
+      </div>
+
+      {/* Mobile Dropdown Menu */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-slate-900 border-t border-slate-700 px-4 pt-4 pb-6 space-y-4 text-slate-300 animate-fade-in-down">
+          {menuItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              onClick={() => setIsMobileMenuOpen(false)}
+              style={({ isActive }) => (isActive ? activeLinkStyle : undefined)}
+              className="block text-base font-medium hover:text-[#FF0000]/60 transition-colors"
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <div className="border-t border-slate-700 pt-4 space-y-3">
+            <Link
+              to="/profile"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 text-base font-medium hover:text-[#FF0000]/60 transition-colors"
+            >
+              <User size={18} />
+              <span>Profile ({user?.name || 'User'})</span>
+            </Link>
+            <button
+              onClick={handleLogout}
+              className="flex w-full items-center gap-3 text-left text-[#FF0000]/60 hover:text-[#FF0000]/60 transition-colors"
+            >
+              <LogOut size={18} />
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </nav>
+  );
 };
 
 export default Navbar;
+

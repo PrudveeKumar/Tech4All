@@ -1,80 +1,95 @@
 import React, { useState, useEffect } from "react";
-import { Share2, Bookmark } from "lucide-react";
+import { Search } from "lucide-react"; // Imported the Search icon
 import axios from 'axios';
-import Card from "./Card";
-import TrendingNews from './TrendingNews';
+import Card from "./Card"; // Assuming Card is styled for a dark theme
+
 const FilterNews = () => {
-    const [items, setItems] = useState([]); // State to hold the data from the database
+    const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState(""); // Added missing searchTerm state
+    const [searchTerm, setSearchTerm] = useState("");
 
     useEffect(() => {
-        // Function to fetch data from your API
         const fetchData = async () => {
             try {
-                // Replace with your actual API endpoint
                 const response = await axios.get('http://localhost:5000/api/content');
-                
-                // Handle the new API response format
                 if (response.data && response.data.success && response.data.data) {
-                    setItems(response.data.data); // Get data from the data property
+                    setItems(response.data.data);
                 } else {
-                    // Fallback for old format
                     setItems(response.data || []);
                 }
             } catch (error) {
                 console.error("Error fetching data:", error);
-                setItems([]); // Set empty array on error
+                setItems([]);
             } finally {
                 setLoading(false);
             }
         };
 
         fetchData();
-    }, []); // Empty array ensures this runs once on component mount
+    }, []);
 
-    // Filter items based on search term
     const filteredNews = items.filter((item) =>
         item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (item.summary && item.summary.toLowerCase().includes(searchTerm.toLowerCase())) ||
         (item.category && item.category.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
+    // Modern Loading Spinner
     if (loading) {
         return (
-            <div className="p-20 min-h-screen bg-gray-100 flex items-center justify-center">
-                <div>Loading...</div>
+            <div className="min-h-[calc(100vh-150px)] flex items-center justify-center">
+                <div className="w-16 h-16 border-4 border-slate-600 border-t-rose-500 border-solid rounded-full animate-spin"></div>
             </div>
         );
     }
 
     return (
-        <div className="p-20 min-h-screen bg-gray-100">
+        // Adjusted padding for better spacing with the Navbar
+        <div className="py-12">
             <div className="max-w-4xl mx-auto">
-                <input
-                    type="text"
-                    placeholder="Search News..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full p-3 mb-6 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <TrendingNews />
-                <h2>For you</h2>
+                {/* Modern search input with icon */}
+                <div className="relative mb-8">
+    <Search
+        className="absolute left-4 top-1/2 -translate-y-1/2 text-red-500"
+        size={20}
+    />
+    <input
+        type="text"
+        placeholder="Search news..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className="w-full bg-white border border-gray-300 text-gray-900 placeholder-gray-400 rounded-full py-3 pr-4 pl-12 
+                   focus:outline-none focus:ring-1 focus:ring-red-400 focus:border-red-400 transition-all duration-300 shadow-sm"
+    />
+</div>
+
+                
+                {/* Styled heading */}
+                <h2 className="text-3xl font-bold text-white mb-6 pb-2 border-b border-rose-900/50">
+                    For You
+                </h2>
+
                 <div className="grid gap-6">
                     {filteredNews.length > 0 ? (
                         filteredNews.map(item => (
                             <Card
                                 key={item._id}
-                                title={item.title}
-                                summary={item.summary}
-                                category={item.category}
-                                link={item.link}
+                                // Pass all item data to Card for flexibility
+                                {...item}
                             />
                         ))
                     ) : (
-                        <p className="text-gray-600">
-                            {searchTerm ? `No news found for "${searchTerm}".` : "No news available."}
-                        </p>
+                        // Improved "No Results" message styled for the theme
+                        <div className="text-center bg-black/20 border border-slate-800 rounded-lg p-10">
+                            <h3 className="text-xl font-semibold text-white mb-2">
+                                No Results Found
+                            </h3>
+                            <p className="text-slate-400">
+                                {searchTerm 
+                                    ? `We couldn't find any news matching "${searchTerm}". Try a different search.` 
+                                    : "There is no news to display at the moment."}
+                            </p>
+                        </div>
                     )}
                 </div>
             </div>

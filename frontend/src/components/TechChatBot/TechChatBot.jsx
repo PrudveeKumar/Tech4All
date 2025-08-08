@@ -1,37 +1,45 @@
 import { useState, useRef, useEffect } from "react";
-import { Send } from "lucide-react";
+import { Send, Bot } from "lucide-react"; // Added Bot icon
+
+// A small component for the "typing..." animation
+const TypingIndicator = () => (
+    <div className="flex items-center space-x-1.5">
+        <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse [animation-delay:-0.3s]"></div>
+        <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse [animation-delay:-0.15s]"></div>
+        <div className="w-2 h-2 bg-slate-400 rounded-full animate-pulse"></div>
+    </div>
+);
 
 const TechChatBot = () => {
     const [messages, setMessages] = useState([
-        { sender: "bot", text: "Hey! 👋 I’m your Tech Buddy. How can I help you today?" }
+        { sender: "bot", text: "Hey! 👋 I’m your Tech Buddy, powered by AI. Ask me anything about technology, or use a suggestion below to start." }
     ]);
     const [input, setInput] = useState("");
-    const messagesEndRef = useRef(null); // Ref for auto-scrolling
+    const messagesEndRef = useRef(null);
 
-    const quickReplies = ["Guide me on AI Tools", "Give me Tech News Summary", "Suggest Gadgets"];
+    const quickReplies = ["Guide to AI Tools", "Latest Tech News Summary", "Top Gadget Suggestions"];
 
-    // Auto-scroll to the latest message
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
 
     const handleSend = async (text) => {
-        if (!text.trim()) return;
+        const trimmedText = text.trim();
+        if (!trimmedText) return;
 
-        const userMessage = { sender: "user", text };
+        const userMessage = { sender: "user", text: trimmedText };
         // Add user message and a placeholder for the bot's response
         setMessages(prev => [...prev, userMessage, { sender: "bot", text: "" }]);
         setInput("");
 
         try {
-            // Use fetch API to handle streaming response
             const response = await fetch('http://localhost:5000/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: text }),
+                body: JSON.stringify({ message: trimmedText }),
             });
 
-            if (!response.body) return;
+            if (!response.body) throw new Error("Response has no body");
 
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
@@ -42,56 +50,83 @@ const TechChatBot = () => {
                 done = readerDone;
                 const chunk = decoder.decode(value, { stream: !done });
                 
-                // Update the last message (the bot's response) with the new chunk
                 setMessages(prev => {
-                    const lastMessage = prev[prev.length - 1];
+                    const newMessages = [...prev];
+                    const lastMessage = newMessages[newMessages.length - 1];
                     lastMessage.text += chunk;
-                    return [...prev.slice(0, -1), lastMessage];
+                    return newMessages;
                 });
             }
         } catch (error) {
             console.error("Failed to get bot response:", error);
             setMessages(prev => {
-                const lastMessage = prev[prev.length - 1];
-                lastMessage.text = "Sorry, something went wrong. Please try again.";
-                return [...prev.slice(0, -1), lastMessage];
+                const newMessages = [...prev];
+                const lastMessage = newMessages[newMessages.length - 1];
+                lastMessage.text = "Sorry, I'm having trouble connecting. Please check your connection and try again.";
+                return newMessages;
             });
         }
     };
 
     return (
-        <div className="flex flex-col h-screen bg-gradient-to-br from-gray-900 to-black text-white">
-            <div className="p-4 text-xl font-bold border-b border-gray-700">Tech ChatBot 🤖</div>
+        // Assuming a 64px navbar, this fills the remaining viewport
+        <div className="flex flex-col h-[calc(100vh-64px)] bg-black/30 backdrop-blur-sm rounded-lg border border-slate-700/50 shadow-2xl shadow-rose-900/20">
+            {/* Header */}
+            <header className="flex items-center gap-3 p-4 border-b border-slate-700/50">
+                <Bot className="text-rose-400" size={24} />
+                <h1 className="text-xl font-bold text-slate-100">Tech Buddy</h1>
+            </header>
             
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {/* Message Area */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-transparent">
                 {messages.map((msg, idx) => (
-                    <div key={idx} className={`max-w-xs md:max-w-md px-4 py-2 rounded-lg ${msg.sender === "bot" ? "bg-gray-800 text-left" : "bg-blue-600 ml-auto text-right"}`}>
-                        {msg.text || <span className="animate-pulse">...</span>}
+                    <div key={idx} className={`flex items-end gap-3 ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
+                        {msg.sender === 'bot' && <Bot className="w-7 h-7 p-1.5 rounded-full bg-slate-700 text-rose-400 flex-shrink-0" />}
+                        <div className={`max-w-md lg:max-w-lg px-4 py-3 rounded-2xl ${
+                            msg.sender === "bot" 
+                            ? "bg-slate-800 text-slate-200 rounded-bl-none" 
+                            : "bg-rose-600 text-white rounded-br-none"
+                        }`}>
+                            {msg.text ? <p className="whitespace-pre-wrap">{msg.text}</p> : <TypingIndicator />}
+                        </div>
                     </div>
                 ))}
                 <div ref={messagesEndRef} />
             </div>
 
-            <div className="flex flex-wrap gap-2 px-4 py-2 border-t border-gray-700 bg-gray-800">
-                {quickReplies.map((reply, idx) => (
-                    <button key={idx} onClick={() => handleSend(reply)} className="bg-gray-700 hover:bg-blue-500 transition text-sm px-3 py-1 rounded-full">
-                        {reply}
-                    </button>
-                ))}
-            </div>
+            {/* Input Area */}
+            <div className="px-6 py-4 bg-slate-900/50 border-t border-slate-700/50">
+                {/* Quick Replies */}
+                <div className="flex flex-wrap gap-2 mb-3">
+                    {quickReplies.map((reply, idx) => (
+                        <button 
+                            key={idx} 
+                            onClick={() => handleSend(reply)} 
+                            className="bg-slate-800/50 border border-slate-700 text-slate-300 text-sm px-3 py-1.5 rounded-full transition-all hover:bg-rose-500/30 hover:border-rose-500 hover:text-rose-300"
+                        >
+                            {reply}
+                        </button>
+                    ))}
+                </div>
 
-            <div className="flex items-center px-4 py-3 border-t border-gray-700 bg-gray-900">
-                <input
-                    type="text"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSend(input)}
-                    placeholder="Type your message..."
-                    className="flex-1 bg-gray-800 text-white p-2 rounded-lg outline-none"
-                />
-                <button onClick={() => handleSend(input)} className="ml-3 bg-blue-600 p-2 rounded-full hover:bg-blue-500">
-                    <Send size={18} />
-                </button>
+                {/* Text Input */}
+                <div className="flex items-center gap-3">
+                    <input
+                        type="text"
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSend(input)}
+                        placeholder="Ask me about tech..."
+                        className="flex-1 bg-slate-800 text-white placeholder-slate-400 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all"
+                    />
+                    <button 
+                        onClick={() => handleSend(input)} 
+                        disabled={!input.trim()}
+                        className="p-3 bg-rose-600 rounded-lg transition-colors hover:bg-rose-500 disabled:bg-slate-600 disabled:cursor-not-allowed"
+                    >
+                        <Send size={20} />
+                    </button>
+                </div>
             </div>
         </div>
     );

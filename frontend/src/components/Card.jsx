@@ -1,9 +1,10 @@
 // src/components/Card.jsx
 import React from 'react';
-import { Bookmark,Share2 } from 'lucide-react';
+import { Bookmark, Share2 } from 'lucide-react';
 import Read_button from './Read_button';
-const Card = ({ title, summary, link, category }) => {
-    // Simple function to get a color based on category
+
+const Card = ({ title, summary, link, category, onShare, onBookmark }) => {
+    
     const getCategoryColor = () => {
         switch (category) {
             case 'AI Tool': return 'bg-blue-100 text-blue-800';
@@ -15,22 +16,38 @@ const Card = ({ title, summary, link, category }) => {
     };
 
     return (
-        <div className="bg-white rounded-lg shadow-md overflow-hidden mb-6 p-5 border border-gray-200">
+        <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden border border-gray-100 p-6 flex flex-col justify-between">
+            
+            {/* Category Tag */}
             <div className="mb-3">
                 <span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${getCategoryColor()}`}>
                     {category}
                 </span>
             </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">{title}</h2>
-            <p className="text-gray-600 mb-4">{summary}</p>
-            <Read_button item={{ link }} />
-            <div className="flex justify-between items-center mt-4">
-            <button className="flex gap-2 text-sm text-white bg-blue-600 px-4 py-2 rounded hover:bg-blue-700">
-            <Share2 size={16} />
-            </button>
-            <button className="flex gap-2 text-sm text-white bg-blue-600 px-4 py-2 rounded hover:bg-blue-700">
-                <Bookmark size={16} />
-            </button>
+
+            {/* Title & Summary */}
+            <h2 className="text-lg font-bold text-gray-900 mb-2">{title}</h2>
+            <p className="text-gray-600 text-sm flex-1">{summary}</p>
+
+            {/* Buttons */}
+            <div className="mt-5 flex justify-between items-center">
+                <Read_button item={{ link }} />
+                <div className="flex gap-2">
+                    <button
+                        onClick={() => onShare && onShare(link)}
+                        className="flex items-center justify-center gap-2 text-gray-600 bg-gray-100 p-2 rounded-xl hover:bg-gray-200 transition"
+                        title="Share"
+                    >
+                        <Share2 size={16} />
+                    </button>
+                    <button
+                        onClick={() => onBookmark && onBookmark({ title, link })}
+                        className="flex items-center justify-center gap-2 text-gray-600 bg-gray-100 p-2 rounded-xl hover:bg-gray-200 transition"
+                        title="Bookmark"
+                    >
+                        <Bookmark size={16} />
+                    </button>
+                </div>
             </div>
         </div>
     );

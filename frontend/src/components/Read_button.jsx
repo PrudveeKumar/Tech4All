@@ -24,7 +24,7 @@ const Read_button = ({ item }) => {
   return (
     <button
       onClick={handleClick}
-      className="text-sm text-white bg-blue-600 px-4 py-2 rounded hover:bg-blue-700"
+      className="text-sm text-white bg-red-600 px-4 py-2 rounded hover:bg-red-700"
       disabled={!item?.link}
     >
       Read More

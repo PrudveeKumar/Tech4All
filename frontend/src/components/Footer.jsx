@@ -1,35 +1,36 @@
 const Footer = () => {
     return (
-        <footer className="bg-gray-900 text-gray-400 py-8 mt-12">
-            <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
-                
-                {/* Logo / Name */}
-                <div className="mb-4 md:mb-0 text-lg font-bold text-white">
-                    Tech4All
+        <footer className="left-0 right-0 w-full bg-gradient-to-r from-blue-900 via-gray-900 to-black text-gray-300 py-8 shadow-inner">
+            <div className="w-full px-4 sm:px-8 flex flex-col md:flex-row justify-between items-center max-w-full">
+                {/* Logo */}
+                <div className="mb-4 md:mb-0 text-xl font-semibold text-white tracking-wider">
+                    Tech<span className="text-red-500">4</span>All
                 </div>
 
                 {/* Links */}
-                <ul className="flex space-x-6 text-sm">
-                    <li><a href="#" className="hover:text-white transition">News</a></li>
-                    <li><a href="#" className="hover:text-white transition">Jobs</a></li>
-                    <li><a href="#" className="hover:text-white transition">AI Guides</a></li>
-                    <li><a href="#" className="hover:text-white transition">Contact</a></li>
+                <ul className="flex flex-wrap gap-4 text-sm">
+                    {['News', 'Jobs', 'AI Guides', 'Contact'].map((item) => (
+                        <li key={item}>
+                            <a href="#" className="hover:text-blue-400 transition duration-200 ease-in-out">
+                                {item}
+                            </a>
+                        </li>
+                    ))}
                 </ul>
 
-                {/* Social Icons (Optional) */}
-                <div className="flex space-x-4 mt-4 md:mt-0">
-                    <a href="#" className="hover:text-white transition">🐦</a> {/* Twitter */}
-                    <a href="#" className="hover:text-white transition">📘</a> {/* Facebook */}
-                    <a href="#" className="hover:text-white transition">📸</a> {/* Instagram */}
+                {/* Social */}
+                <div className="flex gap-4 mt-4 md:mt-0 text-lg">
+                    <a href="#" className="hover:text-blue-400 transition">🐦</a>
+                    <a href="#" className="hover:text-blue-400 transition">📘</a>
+                    <a href="#" className="hover:text-blue-400 transition">📸</a>
                 </div>
             </div>
 
-            {/* Bottom Text */}
-            <div className="text-center text-xs mt-6 text-gray-500">
+            {/* Bottom text */}
+            <div className="text-center text-xs text-gray-500 mt-6 w-full">
                 © {new Date().getFullYear()} Tech4All. All rights reserved.
             </div>
         </footer>
     );
 };
-
 export default Footer;
